@@ -456,8 +456,21 @@ function printLog(){let[a,b]=logRange();if(!a||!b)return;if(b<a){const x=a;a=b;b
   $('#printArea').innerHTML=`<div class="ps"><h1>${esc(me.store)} prep log</h1><p>Zazzo's Pizza &amp; Catering · ${esc(dlbl(a))} – ${esc(dlbl(b))} · Printed ${esc(when(new Date().toISOString()))}</p>
     ${ks.length?ks.map(k=>`<table><thead><tr><th colspan="2">${esc(dlbl(k))}</th></tr></thead><tbody>${days[k].map(r=>`<tr><td class="${r.done_at?'':'miss'}">${esc(r.item)}</td><td class="r">${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'<span class="miss">Not done</span>'}</td></tr>`).join('')}</tbody></table>`).join(''):'<p>No prep logged for these days.</p>'}</div>`;
   setTimeout(()=>{try{window.print()}catch(e){}},50)}
-$('#dRef').addEventListener('click',()=>{if(me)load();else start()});
-start();
+/* Embedded in the Darien app: ?app=darien&user=NAME -> Darien only, signed in as that person, no sign-in or sign-out */
+const QS=new URLSearchParams(location.search),EMBED=QS.get('app')==='darien',EMB_USER=clean(QS.get('user'));
+async function bootEmbed(){
+  const msg=t=>{show('s-in');$('#s-in').innerHTML='<div class="fcard"><b>'+t+'</b></div>'};
+  if(!EMB_USER){msg('Sign in to the app first, then open Prep Lists.');return}
+  st='Darien';
+  const r=await db.from('cat_prep_staff').select('id,name').eq('store','Darien');
+  if(r.error){msg('Could not connect. Tap the red refresh button to try again.');return}
+  const ALIAS={ely:'eleazar calero'};const want=(ALIAS[EMB_USER.toLowerCase()]||EMB_USER).toLowerCase();
+  let u=(r.data||[]).find(x=>x.name.toLowerCase()===want);
+  if(!u){const ins=await db.from('cat_prep_staff').insert({store:'Darien',name:EMB_USER,pin_hash:await hash('Darien|'+EMB_USER.toLowerCase()+'|2026')}).select('id,name').single();
+    if(ins.error){msg('Could not connect. Tap the red refresh button to try again.');return}u=ins.data}
+  me={id:u.id,name:u.name,store:'Darien'};start();$('#outBtn').hidden=true}
+$('#dRef').addEventListener('click',()=>{if(me)load();else if(EMBED)bootEmbed();else start()});
+if(EMBED){me=null;bootEmbed()}else start();
 }
 </script>
 </body></html>
