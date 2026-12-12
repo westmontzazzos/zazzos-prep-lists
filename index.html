@@ -321,6 +321,7 @@ html,body{touch-action:manipulation}
 .lday.ok>h3{background:#1E8449;color:#fff}.lday.no>h3{background:#E31010;color:#fff}
 .lrow{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
 .lrow:first-of-type{border-top:0}.lrow small{color:var(--mut);text-align:right}.lrow.miss span{color:var(--red);font-weight:700}
+.logbar.two{grid-template-columns:1fr 1fr}.setby{margin:0 2px 10px;font-weight:700;color:#1E8449;font-size:14px}.it.ro{cursor:default}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--blk);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:30;white-space:nowrap}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}
@@ -354,7 +355,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.0 · Dec 12</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.1 · Dec 12</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -400,30 +401,43 @@ function start(){$('#err').textContent='';
   if(!chan)chan=db.channel('preplist').on('postgres_changes',{event:'*',schema:'public',table:'prep_list_log'},()=>load()).subscribe()}
 /* today */
 const today=()=>key(new Date());
+let dsel='today',editing=false;
+const dayK=()=>{const d=new Date();if(dsel==='tomorrow')d.setDate(d.getDate()+1);return key(d)};
+const SETK='__set';
+const dayBar=()=>`<div class="logbar two"><button class="rtile" data-dsel="today" aria-pressed="${dsel==='today'}">Today</button><button class="rtile" data-dsel="tomorrow" aria-pressed="${dsel==='tomorrow'}">Tomorrow</button></div>`;
 const LIST=()=>LISTS[me.store]||[];
-async function load(){const t=today();
+async function load(){const t=dayK();
   const[a,b]=await Promise.all([db.from('prep_list_log').select('*').eq('store',me.store).eq('prep_date',t),db.from('cat_prep_staff').select('id,name').eq('store',me.store)]);
   if(a.error){$('#out').innerHTML='<div class="empty">Could not load. Tap ↻ to try again.</div>';return}
   ROWS=a.data||[];STAFF={};(b.data||[]).forEach(x=>STAFF[x.id]=x.name);if(tab==='log')loadLog();else render()}
 const rowOf=item=>ROWS.find(r=>r.item===item);
 function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
   if(!LIST().length){$('#out').innerHTML='<div class="empty">No prep list set up for '+esc(me.store)+' yet.</div>';return}
-  const t=today();
-  if(tab==='pick'){const n=ROWS.filter(r=>r.needed_at).length;
-    $('#out').innerHTML=`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${n} need prep</span></div><div class="pick">${LIST().map(([sec,items],si)=>`<section class="sec"><h3><span>${esc(sec)}</span></h3>${items.map((it,ii)=>{const r=rowOf(it),nd=r&&r.needed_at;
-      return `<div class="it${nd?' need':''}" data-pick="${esc(it)}" data-sec="${esc(sec)}" data-sort="${si*100+ii}"><div><span class="nm">${esc(it)}</span>${nd?`<small>Needs prep · set by ${esc(STAFF[r.needed_by]||'—')}</small>`:''}</div><span class="bx"></span></div>`}).join('')}</section>`).join('')}</div>`;return}
+  const t=dayK(),setR=rowOf(SETK),need0=ROWS.filter(r=>r.needed_at&&r.item!==SETK);
+  if(tab==='pick'&&setR&&!editing){
+    $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${need0.length} need prep</span></div><div class="setby">✓ Set by ${esc(STAFF[setR.needed_by]||'—')} · ${esc(when(setR.needed_at))}</div>
+      ${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';return `<section class="sec"><h3><span>${esc(sec)}</span></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'} ro"><div><span class="nm">${esc(r.item)}</span></div></div>`).join('')}</section>`}).join('')||'<div class="empty">Nothing picked.</div>'}
+      <button class="btn" id="editBtn" style="width:100%;min-height:48px">Edit</button>`;return}
+  if(tab==='pick'){const n=need0.length;
+    $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${n} need prep</span></div><div class="pick">${LIST().map(([sec,items],si)=>`<section class="sec"><h3><span>${esc(sec)}</span></h3>${items.map((it,ii)=>{const r=rowOf(it),nd=r&&r.needed_at;
+      return `<div class="it${nd?' need':''}" data-pick="${esc(it)}" data-sec="${esc(sec)}" data-sort="${si*100+ii}"><div><span class="nm">${esc(it)}</span>${nd?`<small>Needs prep · set by ${esc(STAFF[r.needed_by]||'—')}</small>`:''}</div><span class="bx"></span></div>`}).join('')}</section>`).join('')}</div><button class="btn" id="setBtn" style="width:100%;min-height:48px">Set</button>`;return}
   // prep
-  const need=ROWS.filter(r=>r.needed_at);const dn=need.filter(r=>r.done_at).length;
-  if(!need.length){$('#out').innerHTML=`<div class="dayhd"><b>${esc(dlbl(t))}</b><span></span></div><div class="empty">Nothing is set to prep today yet. Tap <b>Set list</b> to pick what needs prep.</div>`;return}
-  $('#out').innerHTML=`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${dn} of ${need.length} done</span></div>${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';
+  const need=need0;const dn=need.filter(r=>r.done_at).length;
+  if(!need.length){$('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span></span></div><div class="empty">Nothing is set to prep ${dsel==='tomorrow'?'tomorrow':'today'} yet. Tap <b>Set list</b> to pick what needs prep.</div>`;return}
+  $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${dn} of ${need.length} done</span></div>${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';
     return `<section class="sec"><h3><span>${esc(sec)}</span><small>${its.filter(r=>r.done_at).length} of ${its.length}</small></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'}" data-done="${r.id}"><div><span class="nm">${esc(r.item)}</span>${r.done_at?`<small>Completed by ${esc(STAFF[r.done_by]||'—')} · ${esc(when(r.done_at))}</small>`:''}</div><span class="bx">${r.done_at?'✓':''}</span></div>`).join('')}</section>`}).join('')}`}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;store('preplists-tab',tab);if(tab==='log')loadLog();else render()});
 $('#out').addEventListener('click',async e=>{
+  const ds=e.target.closest('[data-dsel]');if(ds){if(dsel!==ds.dataset.dsel){dsel=ds.dataset.dsel;editing=false;ROWS=[];load()}return}
+  if(e.target.closest('#editBtn')){editing=true;render();scrollTo(0,0);return}
+  if(e.target.closest('#setBtn')){const now=new Date().toISOString();const row={store:me.store,prep_date:dayK(),section:SETK,item:SETK,sort:9999,needed_at:now,needed_by:me.id,updated_at:now};
+    const r0=rowOf(SETK);if(r0)Object.assign(r0,row);else ROWS.push(row);editing=false;render();scrollTo(0,0);
+    const{error}=await db.from('prep_list_log').upsert(row,{onConflict:'store,prep_date,item'});if(error)hint('Not saved. Try again.',2500);load();return}
   const p=e.target.closest('[data-pick]');
   if(p){const it=p.dataset.pick,r=rowOf(it),now=new Date().toISOString();
-    if(r&&r.done_at){hint('Already prepped today',2000);return}
+    if(r&&r.done_at){hint('Already prepped',2000);return}
     if(r&&r.needed_at){r.needed_at=null;render();const{error}=await db.from('prep_list_log').update({needed_at:null,needed_by:null,updated_at:now}).eq('id',r.id);if(error){hint('Not saved. Try again.',2500);load()}return}
-    const row={store:me.store,prep_date:today(),section:p.dataset.sec,item:it,sort:+p.dataset.sort,needed_at:now,needed_by:me.id,updated_at:now};
+    const row={store:me.store,prep_date:dayK(),section:p.dataset.sec,item:it,sort:+p.dataset.sort,needed_at:now,needed_by:me.id,updated_at:now};
     if(r)Object.assign(r,row);else ROWS.push(row);render();
     const{error}=await db.from('prep_list_log').upsert(row,{onConflict:'store,prep_date,item'});if(error){hint('Not saved. Try again.',2500)}load();return}
   const d=e.target.closest('[data-done]');
@@ -445,7 +459,7 @@ async function loadLog(){document.querySelectorAll('#tabs button').forEach(b=>b.
   let[a,b]=logRange();if(!a||!b){$('#lout').innerHTML='<div class="empty">Pick a start and end date.</div>';return}if(b<a){const x=a;a=b;b=x}
   const{data,error}=await db.from('prep_list_log').select('*').eq('store',me.store).gte('prep_date',a).lte('prep_date',b).not('needed_at','is',null).order('prep_date',{ascending:false}).order('sort');
   if(error){$('#lout').innerHTML='<div class="empty">Could not load the log.</div>';return}
-  LOG=data||[];const days={};LOG.forEach(r=>(days[r.prep_date]=days[r.prep_date]||[]).push(r));const ks=Object.keys(days).sort().reverse();
+  LOG=(data||[]).filter(r=>r.item!==SETK);const days={};LOG.forEach(r=>(days[r.prep_date]=days[r.prep_date]||[]).push(r));const ks=Object.keys(days).sort().reverse();
   $('#lout').innerHTML=ks.length?ks.map(k=>{const rs=days[k],dn=rs.filter(r=>r.done_at).length;
     return `<section class="lday ${dn===rs.length?'ok':'no'}"><h3><span>${esc(dlbl(k))}</span><small>${dn} of ${rs.length} done</small></h3>${rs.map(r=>`<div class="lrow${r.done_at?'':' miss'}"><span>${esc(r.item)}</span><small>${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'Not done'}</small></div>`).join('')}</section>`}).join(''):'<div class="empty">No prep logged for these days.</div>'}
 $('#out').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){logBy=b.dataset.lb;loadLog();return}
