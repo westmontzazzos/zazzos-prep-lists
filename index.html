@@ -394,7 +394,7 @@ $('#inBtn').addEventListener('click',async()=>{if(!st){$('#err').textContent='Pi
   const{data,error}=await db.from('cat_prep_staff').insert({store:st,name:n,pin_hash:await hash(st+'|'+n.toLowerCase()+'|2026')}).select('id,name').single();
   if(error){$('#err').textContent='Could not connect. Try again.';return}
   me={id:data.id,name:data.name,store:st};store('preplists-me',me);start()});
-$('#outBtn').addEventListener('click',()=>{me=null;store('preplists-me',null);if(chan){db.removeChannel(chan);chan=null}start()});
+$('#outBtn').addEventListener('click',()=>{if(EMBED){backStep();return}me=null;store('preplists-me',null);if(chan){db.removeChannel(chan);chan=null}start()});
 function start(){$('#err').textContent='';
   if(!me){show('s-in');$('#outBtn').hidden=true;$('#ttl').textContent='Prep Lists';$('#sub').textContent='Sign in';$('#nm').value='';setSt('');return}
   show('s-app');$('#outBtn').hidden=false;$('#ttl').textContent=me.store+' Prep List';$('#sub').textContent=me.name+' · '+me.store;load();
@@ -427,6 +427,10 @@ function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttr
   if(!need.length){$('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span></span></div><div class="empty">Nothing is set to prep ${dsel==='tomorrow'?'tomorrow':'today'} yet. Tap <b>Set list</b> to pick what needs prep.</div>`;return}
   $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${dn} of ${need.length} done</span></div>${clBan}${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';
     return `<section class="sec"><h3><span>${esc(sec)}</span><small>${its.filter(r=>r.done_at).length} of ${its.length}</small></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'}${closed?' ro':''}"${closed?'':` data-done="${r.id}"`}><div><span class="nm">${esc(r.item)}</span>${r.done_at?`<small>Completed by ${esc(STAFF[r.done_by]||'—')} · ${esc(when(r.done_at))}</small>`:''}</div><span class="bx">${r.done_at?'✓':''}</span></div>`).join('')}</section>`}).join('')}${closed?'<button class="btn ghost" id="reopenBtn" style="width:100%;min-height:48px">Reopen</button>':dn===need.length?'<button class="btn" id="completeBtn" style="width:100%;min-height:48px">Complete</button>':''}`}
+const NAV=[];
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==tab)NAV.push(tab)},true);
+/* Back button (top right, inside the Darien app): step back one tab, or leave to the Darien home */
+function backStep(){const p=NAV.pop();if(p){tab=p;if(tab==='log')loadLog();else render()}else parent.postMessage({zpExit:1},'*')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;store('preplists-tab',tab);if(tab==='log')loadLog();else render()});
 $('#out').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-dsel]');if(ds){if(dsel!==ds.dataset.dsel){dsel=ds.dataset.dsel;editing=false;ROWS=[];load()}return}
@@ -487,7 +491,7 @@ async function bootEmbed(){
   let u=(r.data||[]).find(x=>x.name.toLowerCase()===want);
   if(!u){const ins=await db.from('cat_prep_staff').insert({store:'Darien',name:EMB_USER,pin_hash:await hash('Darien|'+EMB_USER.toLowerCase()+'|2026')}).select('id,name').single();
     if(ins.error){msg('Could not connect. Tap the red refresh button to try again.');return}u=ins.data}
-  me={id:u.id,name:u.name,store:'Darien'};start();$('#outBtn').hidden=true}
+  me={id:u.id,name:u.name,store:'Darien'};start();$('#outBtn').textContent='\u2039 Back';$('#outBtn').hidden=false}
 $('#dRef').addEventListener('click',()=>{if(me)load();else if(EMBED)bootEmbed();else start()});
 if(EMBED){me=null;bootEmbed()}else start();
 }
