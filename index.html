@@ -322,6 +322,10 @@ html,body{touch-action:manipulation}
 .lrow{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
 .lrow:first-of-type{border-top:0}.lrow small{color:var(--mut);text-align:right}.lrow.miss span{color:var(--red);font-weight:700}
 .logbar.two{grid-template-columns:1fr 1fr}.setby{margin:0 2px 10px;font-weight:700;color:#1E8449;font-size:14px}.it.ro{cursor:default}
+#qs{position:fixed;inset:0;z-index:60;background:rgba(13,13,13,.55);display:grid;place-items:center;padding:24px}
+#qs>div{background:#fff;border-radius:16px;box-shadow:var(--sh);width:100%;max-width:340px;padding:20px;border-top:6px solid #E31010}
+#qs h2{margin:0 0 10px;font:400 28px 'Bebas Neue',sans-serif;letter-spacing:.05em;text-align:center}#qs label{display:grid;gap:6px;font-weight:600}
+#qs input{min-height:52px;font:500 22px 'DM Mono',monospace;text-align:center}.qsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.qsb .btn{min-height:48px;width:100%;justify-content:center}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--blk);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:30;white-space:nowrap}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}
@@ -355,7 +359,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.3 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.4 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -403,7 +407,10 @@ function start(){$('#err').textContent='';
 const today=()=>key(new Date());
 let dsel='today',editing=false;
 const dayK=()=>{const d=new Date();if(dsel==='tomorrow')d.setDate(d.getDate()+1);return key(d)};
-const SETK='__set',DONEK='__done';const SYS=x=>x===SETK||x===DONEK;
+const SETK='__set',DONEK='__done';
+// items that need a number when set (item: unit)
+const QTYU={'Beef':'chunks','Wings':'cases','Pizza cheese':'','Red sauce':''};
+const qtxt=r=>r&&r.qty?' · '+r.qty+(QTYU[r.item]?' '+QTYU[r.item]:''):'';const SYS=x=>x===SETK||x===DONEK;
 const dayBar=()=>`<div class="logbar two"><button class="rtile" data-dsel="today" aria-pressed="${dsel==='today'}">Today</button><button class="rtile" data-dsel="tomorrow" aria-pressed="${dsel==='tomorrow'}">Tomorrow</button></div>`;
 const LIST=()=>LISTS[me.store]||[];
 async function load(){const t=dayK();
@@ -417,21 +424,32 @@ function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttr
   const clBan=closed?`<div class="setby">✓ Day complete · Completed by ${esc(STAFF[clR.done_by]||'—')} · ${esc(when(clR.done_at))}</div>`:'';
   if(tab==='pick'&&(closed||setR&&!editing)){
     $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${need0.length} need prep</span></div>${clBan}${setR?`<div class="setby">✓ Set by ${esc(STAFF[setR.needed_by]||'—')} · ${esc(when(setR.needed_at))}</div>`:''}
-      ${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';return `<section class="sec"><h3><span>${esc(sec)}</span></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'} ro"><div><span class="nm">${esc(r.item)}</span></div></div>`).join('')}</section>`}).join('')||'<div class="empty">Nothing picked.</div>'}
+      ${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';return `<section class="sec"><h3><span>${esc(sec)}</span></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'} ro"><div><span class="nm">${esc(r.item+qtxt(r))}</span></div></div>`).join('')}</section>`}).join('')||'<div class="empty">Nothing picked.</div>'}
       ${closed?'':'<button class="btn" id="editBtn" style="width:100%;min-height:48px">Edit</button>'}`;return}
   if(tab==='pick'){const n=need0.length;
     $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${n} need prep</span></div><div class="pick">${LIST().map(([sec,items],si)=>`<section class="sec"><h3><span>${esc(sec)}</span></h3>${items.map((it,ii)=>{const r=rowOf(it),nd=r&&r.needed_at;
-      return `<div class="it${nd?' need':''}" data-pick="${esc(it)}" data-sec="${esc(sec)}" data-sort="${si*100+ii}"><div><span class="nm">${esc(it)}</span>${nd?`<small>Needs prep · set by ${esc(STAFF[r.needed_by]||'—')}</small>`:''}</div><span class="bx"></span></div>`}).join('')}</section>`).join('')}</div><button class="btn" id="setBtn" style="width:100%;min-height:48px">Set</button>`;return}
+      return `<div class="it${nd?' need':''}" data-pick="${esc(it)}" data-sec="${esc(sec)}" data-sort="${si*100+ii}"><div><span class="nm">${esc(it+(nd?qtxt(r):''))}</span>${nd?`<small>Needs prep · set by ${esc(STAFF[r.needed_by]||'—')}</small>`:''}</div><span class="bx"></span></div>`}).join('')}</section>`).join('')}</div><button class="btn" id="setBtn" style="width:100%;min-height:48px">Set</button>`;return}
   // prep
   const need=need0;const dn=need.filter(r=>r.done_at).length;
   if(!need.length){$('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span></span></div><div class="empty">Nothing is set to prep ${dsel==='tomorrow'?'tomorrow':'today'} yet. Tap <b>Set list</b> to pick what needs prep.</div>`;return}
   $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${dn} of ${need.length} done</span></div>${clBan}${LIST().map(([sec,items])=>{const its=items.map(rowOf).filter(r=>r&&r.needed_at);if(!its.length)return '';
-    return `<section class="sec"><h3><span>${esc(sec)}</span><small>${its.filter(r=>r.done_at).length} of ${its.length}</small></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'}${closed?' ro':''}"${closed?'':` data-done="${r.id}"`}><div><span class="nm">${esc(r.item)}</span>${r.done_at?`<small>Completed by ${esc(STAFF[r.done_by]||'—')} · ${esc(when(r.done_at))}</small>`:''}</div><span class="bx">${r.done_at?'✓':''}</span></div>`).join('')}</section>`}).join('')}${closed?'<button class="btn ghost" id="reopenBtn" style="width:100%;min-height:48px">Reopen</button>':dn===need.length?'<button class="btn" id="completeBtn" style="width:100%;min-height:48px">Complete</button>':''}`}
+    return `<section class="sec"><h3><span>${esc(sec)}</span><small>${its.filter(r=>r.done_at).length} of ${its.length}</small></h3>${its.map(r=>`<div class="it ${r.done_at?'done':'need'}${closed?' ro':''}"${closed?'':` data-done="${r.id}"`}><div><span class="nm">${esc(r.item+qtxt(r))}</span>${r.done_at?`<small>Completed by ${esc(STAFF[r.done_by]||'—')} · ${esc(when(r.done_at))}</small>`:''}</div><span class="bx">${r.done_at?'✓':''}</span></div>`).join('')}</section>`}).join('')}${closed?'<button class="btn ghost" id="reopenBtn" style="width:100%;min-height:48px">Reopen</button>':dn===need.length?'<button class="btn" id="completeBtn" style="width:100%;min-height:48px">Complete</button>':''}`}
 const NAV=[];
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==tab)NAV.push(tab)},true);
 /* Back button (top right, inside the Darien app): step back one tab, or leave to the Darien home */
 function backStep(){const p=NAV.pop();if(p){tab=p;if(tab==='log')loadLog();else render()}else parent.postMessage({zpExit:1},'*')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;store('preplists-tab',tab);if(tab==='log')loadLog();else render()});
+function qtySheet(it,sec,sort,r){const on=r&&r.needed_at,u=QTYU[it];
+  document.body.insertAdjacentHTML('beforeend',`<div id="qs"><div><h2>${esc(it)}</h2><label>How many${u?' '+esc(u):''}?<input id="qsN" type="number" inputmode="decimal" min="0" step="any" value="${on&&r.qty?esc(r.qty):''}"></label><div class="err" id="qsE"></div>
+    <div class="qsb"><button type="button" class="btn ghost" id="qsX">${on?'Remove':'Cancel'}</button><button type="button" class="btn" id="qsOk">Save</button></div></div></div>`);
+  const close=()=>{const q=$('#qs');if(q)q.remove()};setTimeout(()=>{const n=$('#qsN');if(n)n.focus()},50);
+  $('#qs').addEventListener('click',async e=>{if(e.target.id==='qs'){close();return}
+    const now=new Date().toISOString();
+    if(e.target.id==='qsX'){close();if(!on)return;Object.assign(r,{needed_at:null,qty:null});render();const{error}=await db.from('prep_list_log').update({needed_at:null,needed_by:null,qty:null,updated_at:now}).eq('id',r.id);if(error){hint('Not saved. Try again.',2500);load()}return}
+    if(e.target.id==='qsOk'){const n=String($('#qsN').value||'').trim();if(!n||!(+n>0)){$('#qsE').textContent='Type how many.';return}close();
+      const row={store:me.store,prep_date:dayK(),section:sec,item:it,sort,qty:n,needed_at:on?r.needed_at:now,needed_by:on?r.needed_by:me.id,updated_at:now};
+      if(r)Object.assign(r,row);else ROWS.push(row);render();
+      const{error}=await db.from('prep_list_log').upsert(row,{onConflict:'store,prep_date,item'});if(error)hint('Not saved. Try again.',2500);load()}})}
 $('#out').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-dsel]');if(ds){if(dsel!==ds.dataset.dsel){dsel=ds.dataset.dsel;editing=false;ROWS=[];load()}return}
   if(e.target.closest('#completeBtn')||e.target.closest('#reopenBtn')){const now=new Date().toISOString(),on=!!e.target.closest('#completeBtn');
@@ -445,6 +463,7 @@ $('#out').addEventListener('click',async e=>{
   const p=e.target.closest('[data-pick]');
   if(p){const it=p.dataset.pick,r=rowOf(it),now=new Date().toISOString();
     if(r&&r.done_at){hint('Already prepped',2000);return}
+    if(it in QTYU){qtySheet(it,p.dataset.sec,+p.dataset.sort,r);return}
     if(r&&r.needed_at){r.needed_at=null;render();const{error}=await db.from('prep_list_log').update({needed_at:null,needed_by:null,updated_at:now}).eq('id',r.id);if(error){hint('Not saved. Try again.',2500);load()}return}
     const row={store:me.store,prep_date:dayK(),section:p.dataset.sec,item:it,sort:+p.dataset.sort,needed_at:now,needed_by:me.id,updated_at:now};
     if(r)Object.assign(r,row);else ROWS.push(row);render();
@@ -470,14 +489,14 @@ async function loadLog(){document.querySelectorAll('#tabs button').forEach(b=>b.
   if(error){$('#lout').innerHTML='<div class="empty">Could not load the log.</div>';return}
   const CL={};(data||[]).forEach(r=>{if(r.item===DONEK&&r.done_at)CL[r.prep_date]=r});LOG=(data||[]).filter(r=>!SYS(r.item));const days={};LOG.forEach(r=>(days[r.prep_date]=days[r.prep_date]||[]).push(r));const ks=Object.keys(days).sort().reverse();
   $('#lout').innerHTML=ks.length?ks.map(k=>{const rs=days[k],dn=rs.filter(r=>r.done_at).length;
-    return `<section class="lday ${dn===rs.length?'ok':'no'}"><h3><span>${esc(dlbl(k))}</span><small>${CL[k]?'Complete · '+esc((STAFF[CL[k].done_by]||'—')+' · '+when(CL[k].done_at)):dn+' of '+rs.length+' done'}</small></h3>${rs.map(r=>`<div class="lrow${r.done_at?'':' miss'}"><span>${esc(r.item)}</span><small>${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'Not done'}</small></div>`).join('')}</section>`}).join(''):'<div class="empty">No prep logged for these days.</div>'}
+    return `<section class="lday ${dn===rs.length?'ok':'no'}"><h3><span>${esc(dlbl(k))}</span><small>${CL[k]?'Complete · '+esc((STAFF[CL[k].done_by]||'—')+' · '+when(CL[k].done_at)):dn+' of '+rs.length+' done'}</small></h3>${rs.map(r=>`<div class="lrow${r.done_at?'':' miss'}"><span>${esc(r.item+qtxt(r))}</span><small>${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'Not done'}</small></div>`).join('')}</section>`}).join(''):'<div class="empty">No prep logged for these days.</div>'}
 $('#out').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){logBy=b.dataset.lb;loadLog();return}
   if(e.target.closest('#lprint'))printLog()});
 $('#out').addEventListener('change',e=>{if(e.target.matches('#lf,#lt'))loadLog()});
 function printLog(){let[a,b]=logRange();if(!a||!b)return;if(b<a){const x=a;a=b;b=x}
   const days={};LOG.forEach(r=>(days[r.prep_date]=days[r.prep_date]||[]).push(r));const ks=Object.keys(days).sort();
   $('#printArea').innerHTML=`<div class="ps"><h1>${esc(me.store)} prep log</h1><p>Zazzo's Pizza &amp; Catering · ${esc(dlbl(a))} – ${esc(dlbl(b))} · Printed ${esc(when(new Date().toISOString()))}</p>
-    ${ks.length?ks.map(k=>`<table><thead><tr><th colspan="2">${esc(dlbl(k))}</th></tr></thead><tbody>${days[k].map(r=>`<tr><td class="${r.done_at?'':'miss'}">${esc(r.item)}</td><td class="r">${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'<span class="miss">Not done</span>'}</td></tr>`).join('')}</tbody></table>`).join(''):'<p>No prep logged for these days.</p>'}</div>`;
+    ${ks.length?ks.map(k=>`<table><thead><tr><th colspan="2">${esc(dlbl(k))}</th></tr></thead><tbody>${days[k].map(r=>`<tr><td class="${r.done_at?'':'miss'}">${esc(r.item+qtxt(r))}</td><td class="r">${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'<span class="miss">Not done</span>'}</td></tr>`).join('')}</tbody></table>`).join(''):'<p>No prep logged for these days.</p>'}</div>`;
   setTimeout(()=>{try{window.print()}catch(e){}},50)}
 /* Embedded in the Darien app: ?app=darien&user=NAME -> Darien only, signed in as that person, no sign-in or sign-out */
 const QS=new URLSearchParams(location.search),EMBED=QS.get('app')==='darien',EMB_USER=clean(QS.get('user'));
