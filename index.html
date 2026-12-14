@@ -355,7 +355,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.2 · Dec 12</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.3 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -364,7 +364,7 @@ html,body{touch-action:manipulation}
 {
 const SB_URL='https://bkrgefddyculihfdhjwb.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdlZmRkeWN1bGloZmRoandiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNzM0ODEsImV4cCI6MjA5NTk0OTQ4MX0.YhIsgS3IkRyTSeVG011EPqhZvX0UbR-tXcCLGoOSMEI';
-const LISTS={"Darien": [["Walk-in cooler", ["Basil", "Parsley", "Garlic", "Ricotta", "Garlic bread", "Chopped chicken", "Portioned beef", "Calamari", "Clean chicken", "Marinated chicken", "Buffalo sauce", "Soup bag", "Cut mixed veg"]], ["Kitchen line", ["Bruschetta", "Chicken flour", "Mostaccoli", "Spaghetti", "Elbow", "Fettuccini"]], ["Front walk-in cooler", ["Deep dish sauce", "Pizza cheese", "Sliced cheese"]], ["Sauce cooler", ["Au jus", "Diced green peppers", "Diced onions", "Diced tomatoes", "Ranch", "Red sauce"]], ["Pizza", ["Deep dish dough", "Stuffed dough", "Diced red onion", "Pre-cooked sausage", "BBQ sauce"]], ["Salad cooler", ["Bacon", "Green onions", "Salad tomatoes"]], ["Outside cooler", ["Pizza sauce"]], ["Store prep", ["Chicken parm", "Sausage links", "Wings", "Ribs"]]]};
+const LISTS={"Darien": [["Walk-in cooler", ["Basil", "Parsley", "Garlic", "Ricotta", "Garlic bread", "Chopped chicken", "Portioned beef", "Calamari", "Clean chicken", "Marinated chicken", "Buffalo sauce", "Soup bag", "Cut mixed veg"]], ["Kitchen line", ["Bruschetta", "Chicken flour", "Mostaccoli", "Spaghetti", "Elbow", "Fettuccini"]], ["Front walk-in cooler", ["Deep dish sauce", "Pizza cheese", "Sliced cheese"]], ["Sauce cooler", ["Au jus", "Diced green peppers", "Diced onions", "Diced tomatoes", "Ranch", "Red sauce"]], ["Pizza", ["Deep dish dough", "Stuffed dough", "Diced red onion", "Pre-cooked sausage", "BBQ sauce"]], ["Salad cooler", ["Bacon", "Green onions", "Salad tomatoes"]], ["Outside cooler", ["Pizza sauce"]], ["Store prep", ["Chicken parm", "Sausage links", "Wings", "Ribs", "Beef"]]]};
 const db=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
