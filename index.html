@@ -359,7 +359,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.5 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.6 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -409,7 +409,7 @@ let dsel='today',editing=false;
 const dayK=()=>{const d=new Date();if(dsel==='tomorrow')d.setDate(d.getDate()+1);return key(d)};
 const SETK='__set',DONEK='__done';
 // items that need a number when set (item: unit)
-const QTYU={'Beef':'chunks','Wings':'cases','Pizza cheese':'buckets','Red sauce':'buckets'};
+const QTYU={'Beef':'chunks','Wings':'cases','Pizza cheese':'buckets','Red sauce':'cheese buckets'};
 const qtxt=r=>r&&r.qty?' · '+r.qty+(QTYU[r.item]?' '+QTYU[r.item]:''):'';const SYS=x=>x===SETK||x===DONEK;
 const dayBar=()=>`<div class="logbar two"><button class="rtile" data-dsel="today" aria-pressed="${dsel==='today'}">Today</button><button class="rtile" data-dsel="tomorrow" aria-pressed="${dsel==='tomorrow'}">Tomorrow</button></div>`;
 const LIST=()=>LISTS[me.store]||[];
