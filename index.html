@@ -327,12 +327,28 @@ html,body{touch-action:manipulation}
 #qs h2{margin:0 0 10px;font:400 28px 'Bebas Neue',sans-serif;letter-spacing:.05em;text-align:center}#qs label{display:grid;gap:6px;font-weight:600}
 #qs input{min-height:52px;font:500 22px 'DM Mono',monospace;text-align:center}.qsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.qsb .btn{min-height:48px;width:100%;justify-content:center}
 .qsl{font-weight:600;margin-top:4px}.qsj{margin-top:0}.qsj .btn[aria-pressed=true]{background:#E31010;border-color:#E31010;color:#fff}
+.lwk{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:10px}.lwk b{text-align:center;font:400 22px 'Bebas Neue',sans-serif;letter-spacing:.04em}.lwk .nav{height:44px;border:1px solid #EFEDEA;background:#fff;border-radius:10px;box-shadow:var(--sh);font-size:22px}
+.lgw{background:#fff;border:1px solid #EFEDEA;border-radius:14px;box-shadow:var(--sh);overflow:auto}
+.lg{width:100%;border-collapse:collapse;font-size:13px}.lg th,.lg td{border-top:1px solid var(--line);text-align:center;padding:0;height:38px}
+.lg thead th{font:600 11px 'DM Sans',sans-serif;color:var(--mut);height:44px;border-top:0;min-width:34px}.lg thead th small{display:block;font:500 13px 'DM Mono',monospace;color:var(--ink)}.lg thead th.tdy small{color:#E31010}
+.lg th.li{text-align:left;font-weight:600;padding:0 8px;position:sticky;left:0;background:#fff;min-width:112px;max-width:150px;line-height:1.2}
+.lg tr.ls th{text-align:left;padding:8px 8px 4px;font:400 16px 'Bebas Neue',sans-serif;letter-spacing:.05em;background:var(--g100);height:auto}
+.lc{all:unset;cursor:pointer;width:32px;height:32px;display:inline-grid;place-items:center;border-radius:8px;font-weight:800;font-size:18px}.lc.ok{color:#1E8449}.lc.no{color:#E31010}
+.cpd{margin:0 0 8px;color:var(--mut);text-align:center}#qs p{text-align:center}#qs .miss{color:#E31010}
+#pdfo{position:fixed;inset:0;z-index:80;background:rgba(13,13,13,.55);display:grid;place-items:center;padding:24px}
+#pdfo>div{background:#fff;border-radius:16px;box-shadow:var(--sh);width:100%;max-width:340px;padding:20px;text-align:center;border-top:6px solid #E31010}
+#pdfo h2{margin:0;font:400 28px 'Bebas Neue',sans-serif;letter-spacing:.05em}#pdfo p{margin:6px 0 14px;color:var(--mut);font-size:14px;word-break:break-word}
+.pdfb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pdfb .btn{width:100%;min-height:48px;justify-content:center}
+#pdfWrap{position:fixed;left:0;top:0;z-index:70;width:7.4in;background:#fff}#pdfWrap #printArea,#pdfWrap .pdfIn{display:block}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--blk);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:30;white-space:nowrap}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}
   .ps{font-family:'DM Sans',sans-serif;color:#161616}.ps h1{font:400 22pt 'Bebas Neue',sans-serif;margin:0}.ps p{margin:2px 0 10px;color:#555153;font-size:9pt}
   .ps table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:10px;page-break-inside:avoid}.ps th{text-align:left;font:400 13pt 'Bebas Neue',sans-serif;border-bottom:1.5px solid #161616;padding:4px 6px}
   .ps td{padding:3px 6px;border-bottom:1px solid #E2E0DC}.ps td.r{text-align:right;color:#555153}.ps .miss{color:#E31010;font-weight:700}
+  .ps table.pg{page-break-inside:auto}.pg tr{page-break-inside:avoid}.pg{width:100%;border-collapse:collapse;font-size:7.8pt;table-layout:fixed;line-height:1.05}.pg th{font:600 8pt 'DM Sans',sans-serif;border-bottom:1.5px solid #161616;padding:3px 2px;text-align:center}.pg th.pi,.pg td.pi{text-align:left;width:22%}
+  .pg td{border-bottom:1px solid #E2E0DC;padding:.5px 2px;text-align:center;vertical-align:middle}.pg td small{display:block;font-size:6.5pt;color:#555153;line-height:1.1}.pg .pok{color:#1E8449;font-weight:800}.pg .pno{color:#E31010;font-weight:800}
+  .pg tr.pgs td{text-align:left;font:400 9.5pt 'Bebas Neue',sans-serif;padding-top:2px;border-bottom:1.5px solid #161616}
   @page{size:letter;margin:.5in}}
 </style></head><body>
 <header class="top">
@@ -360,7 +376,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.7 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.8 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -379,7 +395,7 @@ const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
 const when=s=>{const d=new Date(s);return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const dlbl=k=>new Date(k+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-let me=store('preplists-me'),st='',NAMES=[],ROWS=[],STAFF={},tab=store('preplists-tab')||'prep',chan=null,logBy='week',LOG=[];
+let me=store('preplists-me'),st='',NAMES=[],ROWS=[],STAFF={},tab=store('preplists-tab')||'prep',chan=null,LOG=[];
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 function hint(t,ms){$('#hint').textContent=t;$('#hint').hidden=!t;if(t&&ms)setTimeout(()=>hint(''),ms)}
 /* sign in: same staff list as Cat Prep */
@@ -482,30 +498,56 @@ $('#out').addEventListener('click',async e=>{
     const{error}=await db.from('prep_list_log').update(up).eq('id',r.id);if(error){hint('Not saved. Try again.',2500);load()}}
 });
 /* log */
-function logRange(){const d=new Date();d.setHours(12);const t=today();
-  if(logBy==='week'){const s=new Date(d);s.setDate(d.getDate()-d.getDay());return[key(s),t]}
-  if(logBy==='last'){const s=new Date(d);s.setDate(d.getDate()-d.getDay()-7);const e2=new Date(s);e2.setDate(s.getDate()+6);return[key(s),key(e2)]}
-  return[$('#lf')?$('#lf').value:'',$('#lt')?$('#lt').value:'']}
+let logWk=0;
+const monOf=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);return d};
+const wkDays=()=>{const m=monOf(logWk);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return key(d)})};
+const DN=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const shortD=k=>new Date(k+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function logGrid(){const ks=wkDays(),m={};LOG.forEach(r=>{(m[r.item]=m[r.item]||{})[r.prep_date]=r});
+  const secs=LIST().map(([s,its])=>[s,its.slice()]);const known=new Set(secs.flatMap(x=>x[1]));const extra=Object.keys(m).filter(i=>!known.has(i));if(extra.length)secs.push(['Other',extra]);
+  return {ks,m,secs}}
 async function loadLog(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
-  const keepF=$('#lf')?$('#lf').value:'',keepT=$('#lt')?$('#lt').value:'';
-  $('#out').innerHTML=`<div class="logbar"><button class="rtile" data-lb="week">This week</button><button class="rtile" data-lb="last">Last week</button><button class="rtile" data-lb="custom">Custom</button></div>
-    <div class="lrng" ${logBy==='custom'?'':'hidden'}><input type="date" id="lf" value="${keepF}"> to <input type="date" id="lt" value="${keepT}"></div>
-    <button class="btn" id="lprint" style="width:100%;margin-bottom:12px">Print</button><div id="lout"></div>`;
-  document.querySelectorAll('[data-lb]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===logBy));
-  let[a,b]=logRange();if(!a||!b){$('#lout').innerHTML='<div class="empty">Pick a start and end date.</div>';return}if(b<a){const x=a;a=b;b=x}
-  const{data,error}=await db.from('prep_list_log').select('*').eq('store',me.store).gte('prep_date',a).lte('prep_date',b).not('needed_at','is',null).order('prep_date',{ascending:false}).order('sort');
+  const ks=wkDays();
+  $('#out').innerHTML=`<div class="lwk"><button class="nav" data-wk="-1" aria-label="Previous week">‹</button><b>${esc(shortD(ks[0]))} – ${esc(shortD(ks[6]))}</b><button class="nav" data-wk="1" aria-label="Next week">›</button></div>
+    <button class="btn" id="lprint" style="width:100%;margin-bottom:12px">Print</button><div id="lout"><div class="empty">Loading…</div></div>`;
+  const{data,error}=await db.from('prep_list_log').select('*').eq('store',me.store).gte('prep_date',ks[0]).lte('prep_date',ks[6]);
   if(error){$('#lout').innerHTML='<div class="empty">Could not load the log.</div>';return}
-  const CL={};(data||[]).forEach(r=>{if(r.item===DONEK&&r.done_at)CL[r.prep_date]=r});LOG=(data||[]).filter(r=>!SYS(r.item));const days={};LOG.forEach(r=>(days[r.prep_date]=days[r.prep_date]||[]).push(r));const ks=Object.keys(days).sort().reverse();
-  $('#lout').innerHTML=ks.length?ks.map(k=>{const rs=days[k],dn=rs.filter(r=>r.done_at).length;
-    return `<section class="lday ${dn===rs.length?'ok':'no'}"><h3><span>${esc(dlbl(k))}</span><small>${CL[k]?'Complete · '+esc((STAFF[CL[k].done_by]||'—')+' · '+when(CL[k].done_at)):dn+' of '+rs.length+' done'}</small></h3>${rs.map(r=>`<div class="lrow${r.done_at?'':' miss'}"><span>${esc(r.item+qtxt(r))}</span><small>${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'Not done'}</small></div>`).join('')}</section>`}).join(''):'<div class="empty">No prep logged for these days.</div>'}
-$('#out').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b){logBy=b.dataset.lb;loadLog();return}
+  LOG=(data||[]).filter(r=>!SYS(r.item)&&r.needed_at);const{m,secs}=logGrid();const t=today();
+  $('#lout').innerHTML=`<div class="lgw"><table class="lg"><thead><tr><th class="li"></th>${ks.map((k,i)=>`<th class="${k===t?'tdy':''}">${DN[i]}<small>${+k.slice(8)}</small></th>`).join('')}</tr></thead>
+    ${secs.map(([s,its])=>`<tbody><tr class="ls"><th colspan="8">${esc(s)}</th></tr>${its.map(it=>`<tr><th class="li">${esc(it)}</th>${ks.map(k=>{const r=(m[it]||{})[k];
+      return `<td>${r&&(r.done_at||k<t)?(r.done_at?`<button class="lc ok" data-cell="${esc(it)}|${k}">✓</button>`:`<button class="lc no" data-cell="${esc(it)}|${k}">✗</button>`):''}</td>`}).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>`}
+function cellPop(it,k){const r=LOG.find(x=>x.item===it&&x.prep_date===k);if(!r)return;
+  const lines=r.done_at?`<p><b>Done by ${esc(STAFF[r.done_by]||'—')}</b><br>${esc(when(r.done_at))}</p>`:`<p class="miss"><b>Not done</b></p>`;
+  document.body.insertAdjacentHTML('beforeend',`<div id="qs"><div><h2>${esc(it)}</h2><p class="cpd">${esc(dlbl(k))}${r.qty?esc(qtxt(r)):''}</p>${lines}<p class="cpd">Put on the list by ${esc(STAFF[r.needed_by]||'—')}</p><div class="qsb"><button type="button" class="btn" id="qsX" style="grid-column:1/-1">Close</button></div></div></div>`);
+  const q=$('#qs');q.addEventListener('click',e=>{if(e.target===q||e.target.id==='qsX')q.remove()})}
+$('#out').addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){logWk+=+w.dataset.wk;loadLog();return}
+  const c=e.target.closest('[data-cell]');if(c){const i=c.dataset.cell.lastIndexOf('|');cellPop(c.dataset.cell.slice(0,i),c.dataset.cell.slice(i+1));return}
   if(e.target.closest('#lprint'))printLog()});
-$('#out').addEventListener('change',e=>{if(e.target.matches('#lf,#lt'))loadLog()});
-function printLog(){let[a,b]=logRange();if(!a||!b)return;if(b<a){const x=a;a=b;b=x}
-  const days={};LOG.forEach(r=>(days[r.prep_date]=days[r.prep_date]||[]).push(r));const ks=Object.keys(days).sort();
-  $('#printArea').innerHTML=`<div class="ps"><h1>${esc(me.store)} prep log</h1><p>Zazzo's Pizza &amp; Catering · ${esc(dlbl(a))} – ${esc(dlbl(b))} · Printed ${esc(when(new Date().toISOString()))}</p>
-    ${ks.length?ks.map(k=>`<table><thead><tr><th colspan="2">${esc(dlbl(k))}</th></tr></thead><tbody>${days[k].map(r=>`<tr><td class="${r.done_at?'':'miss'}">${esc(r.item+qtxt(r))}</td><td class="r">${r.done_at?esc((STAFF[r.done_by]||'—')+' · '+when(r.done_at)):'<span class="miss">Not done</span>'}</td></tr>`).join('')}</tbody></table>`).join(''):'<p>No prep logged for these days.</p>'}</div>`;
-  setTimeout(()=>{try{window.print()}catch(e){}},50)}
+function printLog(){const{ks,m,secs}=logGrid();
+  $('#printArea').innerHTML=`<div class="ps"><h1>${esc(me.store)} prep log</h1><p>Zazzo's Pizza &amp; Catering · Week of ${esc(dlbl(ks[0]))} – ${esc(dlbl(ks[6]))} · Printed ${esc(when(new Date().toISOString()))}</p>
+    <table class="pg"><thead><tr><th class="pi">Item</th>${ks.map((k,i)=>`<th>${DN[i]} ${+k.slice(8)}</th>`).join('')}</tr></thead>
+    ${secs.map(([s,its])=>`<tbody><tr class="pgs"><td colspan="8">${esc(s)}</td></tr>${its.map(it=>`<tr><td class="pi">${esc(it)}</td>${ks.map(k=>{const r=(m[it]||{})[k];return `<td class="c">${r&&(r.done_at||k<today())?(r.done_at?'<span class="pok">✓</span><small>'+esc((STAFF[r.done_by]||'').split(' ')[0])+' '+esc(new Date(r.done_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))+'</small>':'<span class="pno">✗</span>'):''}</td>`}).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>`;
+  printOut(`Zazzos ${me.store} prep log ${shortD(ks[0])}`)}
+/* iPhone printing: build a PDF and hand it to the phone's Share/Print sheet */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function loadH2P(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function printCss(){let out='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText)){for(const x of r.cssRules){if(x.type===1&&!/^\s*body/.test(x.selectorText))out+=x.cssText+'\n'}}}}return out}
+function pdfBox(html){let o=document.getElementById('pdfo');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="pdfo"><div></div></div>');o=document.getElementById('pdfo')}o.firstElementChild.innerHTML=html;return o}
+async function printOut(name){
+  if(!IOS){try{window.print()}catch(e){}return}
+  pdfBox('<h2>Making PDF…</h2><p>One second.</p>');
+  const wrap=document.createElement('div');wrap.id='pdfWrap';
+  wrap.innerHTML='<style>'+printCss()+'</style><div class="pdfIn">'+document.getElementById('printArea').innerHTML+'</div>';
+  document.body.appendChild(wrap);
+  try{await loadH2P();
+    const blob=await html2pdf().set({margin:[0.5,0.55,0.5,0.55],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.pb','table.pcal','.ps3 tbody']}}).from(wrap.querySelector('.pdfIn')).outputPdf('blob');
+    wrap.remove();const fn=(name||'Zazzos print').replace(/[^A-Za-z0-9 ._-]/g,'')+'.pdf';const file=new File([blob],fn,{type:'application/pdf'});const url=URL.createObjectURL(blob);
+    const o=pdfBox(`<h2>Ready to print</h2><p>${fn}</p><div class="pdfb"><button type="button" class="btn ghost" id="pdfX">Close</button><button type="button" class="btn" id="pdfGo">Print</button></div>`);
+    o.querySelector('#pdfX').onclick=()=>{o.remove();URL.revokeObjectURL(url)};
+    o.querySelector('#pdfGo').onclick=async()=>{
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn})}catch(e){}}
+      else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=fn;document.body.appendChild(a);a.click();a.remove()}};
+  }catch(e){wrap.remove();const o=pdfBox('<h2>Could not make the PDF</h2><p>Check the connection and try again.</p><div class="pdfb"><button type="button" class="btn" id="pdfX2" style="grid-column:1/-1">Close</button></div>');o.querySelector('#pdfX2').onclick=()=>o.remove()}}
 /* Embedded in the Darien app: ?app=darien&user=NAME -> Darien only, signed in as that person, no sign-in or sign-out */
 const QS=new URLSearchParams(location.search),EMBED=QS.get('app')==='darien',EMB_USER=clean(QS.get('user'));
 async function bootEmbed(){
