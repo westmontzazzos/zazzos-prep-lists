@@ -326,6 +326,7 @@ html,body{touch-action:manipulation}
 #qs>div{background:#fff;border-radius:16px;box-shadow:var(--sh);width:100%;max-width:340px;padding:20px;border-top:6px solid #E31010}
 #qs h2{margin:0 0 10px;font:400 28px 'Bebas Neue',sans-serif;letter-spacing:.05em;text-align:center}#qs label{display:grid;gap:6px;font-weight:600}
 #qs input{min-height:52px;font:500 22px 'DM Mono',monospace;text-align:center}.qsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.qsb .btn{min-height:48px;width:100%;justify-content:center}
+.qsl{font-weight:600;margin-top:4px}.qsj{margin-top:0}.qsj .btn[aria-pressed=true]{background:#E31010;border-color:#E31010;color:#fff}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--blk);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:30;white-space:nowrap}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}
@@ -359,7 +360,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.6 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.7 · Dec 14</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -368,7 +369,7 @@ html,body{touch-action:manipulation}
 {
 const SB_URL='https://bkrgefddyculihfdhjwb.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdlZmRkeWN1bGloZmRoandiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNzM0ODEsImV4cCI6MjA5NTk0OTQ4MX0.YhIsgS3IkRyTSeVG011EPqhZvX0UbR-tXcCLGoOSMEI';
-const LISTS={"Darien": [["Walk-in cooler", ["Basil", "Parsley", "Garlic", "Ricotta", "Garlic bread", "Chopped chicken", "Portioned beef", "Calamari", "Clean chicken", "Marinated chicken", "Buffalo sauce", "Soup bag", "Cut mixed veg"]], ["Kitchen line", ["Bruschetta", "Chicken flour", "Mostaccoli", "Spaghetti", "Elbow", "Fettuccini"]], ["Front walk-in cooler", ["Deep dish sauce", "Pizza cheese", "Sliced cheese"]], ["Sauce cooler", ["Au jus", "Diced green peppers", "Diced onions", "Diced tomatoes", "Ranch", "Red sauce"]], ["Pizza", ["Deep dish dough", "Stuffed dough", "Diced red onion", "Pre-cooked sausage", "BBQ sauce"]], ["Salad cooler", ["Bacon", "Green onions", "Salad tomatoes"]], ["Outside cooler", ["Pizza sauce"]], ["Store prep", ["Chicken parm", "Sausage links", "Wings", "Ribs", "Beef"]]]};
+const LISTS={"Darien": [["Walk-in cooler", ["Basil", "Parsley", "Garlic", "Ricotta", "Garlic bread", "Chopped chicken", "Portioned beef", "Calamari", "Clean chicken", "Marinated chicken", "Buffalo sauce", "Soup bag", "Cut mixed veg"]], ["Kitchen line", ["Bruschetta", "Chicken flour", "Mostaccoli", "Spaghetti", "Elbow", "Fettuccini"]], ["Front walk-in cooler", ["Deep dish sauce", "Pizza cheese", "Sliced cheese"]], ["Sauce cooler", ["Au jus", "Diced green peppers", "Diced onions", "Diced tomatoes", "Ranch", "Red sauce"]], ["Pizza", ["Deep dough", "Stuffed dough", "Diced red onion", "Pre-cooked sausage", "BBQ sauce"]], ["Salad cooler", ["Bacon", "Green onions", "Salad tomatoes"]], ["Outside cooler", ["Pizza sauce"]], ["Store prep", ["Chicken parm", "Sausage links", "Wings", "Ribs", "Beef"]]]};
 const db=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -409,14 +410,19 @@ let dsel='today',editing=false;
 const dayK=()=>{const d=new Date();if(dsel==='tomorrow')d.setDate(d.getDate()+1);return key(d)};
 const SETK='__set',DONEK='__done';
 // items that need a number when set (item: unit)
-const QTYU={'Beef':'chunks','Wings':'cases','Pizza cheese':'buckets','Red sauce':'cheese buckets'};
-const qtxt=r=>r&&r.qty?' · '+r.qty+(QTYU[r.item]?' '+QTYU[r.item]:''):'';const SYS=x=>x===SETK||x===DONEK;
+const QTYU={'Beef':'chunks','Wings':'cases','Pizza cheese':'boxes','Red sauce':'cheese buckets','Pizza sauce':'buckets'};
+const JUS={'Beef':1};// also asks: au jus yes/no
+const DAILY=['Clean chicken'];// picked every day automatically
+const qtxt=r=>{if(!r||!r.qty)return '';const[n,j]=String(r.qty).split('|');return ' · '+n+(QTYU[r.item]?' '+QTYU[r.item]:'')+(j?' · au jus '+(j==='Y'?'yes':'no'):'')};const SYS=x=>x===SETK||x===DONEK;
 const dayBar=()=>`<div class="logbar two"><button class="rtile" data-dsel="today" aria-pressed="${dsel==='today'}">Today</button><button class="rtile" data-dsel="tomorrow" aria-pressed="${dsel==='tomorrow'}">Tomorrow</button></div>`;
 const LIST=()=>LISTS[me.store]||[];
 async function load(){const t=dayK();
   const[a,b]=await Promise.all([db.from('prep_list_log').select('*').eq('store',me.store).eq('prep_date',t),db.from('cat_prep_staff').select('id,name').eq('store',me.store)]);
   if(a.error){$('#out').innerHTML='<div class="empty">Could not load. Tap ↻ to try again.</div>';return}
-  ROWS=a.data||[];STAFF={};(b.data||[]).forEach(x=>STAFF[x.id]=x.name);if(tab==='log')loadLog();else render()}
+  ROWS=a.data||[];STAFF={};(b.data||[]).forEach(x=>STAFF[x.id]=x.name);
+  {const cl=rowOf(DONEK);const now=new Date().toISOString();const add=[];LIST().forEach(([sec,items],si)=>items.forEach((it,ii)=>{if(DAILY.includes(it)&&!(rowOf(it)&&rowOf(it).needed_at)&&!(cl&&cl.done_at))add.push({store:me.store,prep_date:t,section:sec,item:it,sort:si*100+ii,needed_at:now,needed_by:me.id,updated_at:now})}));
+    if(add.length){add.forEach(x=>{const o=rowOf(x.item);if(o)Object.assign(o,x);else ROWS.push(x)});db.from('prep_list_log').upsert(add,{onConflict:'store,prep_date,item'}).then(({error})=>{if(error)hint('Not saved. Try again.',2500)})}}
+  if(tab==='log')loadLog();else render()}
 const rowOf=item=>ROWS.find(r=>r.item===item);
 function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
   if(!LIST().length){$('#out').innerHTML='<div class="empty">No prep list set up for '+esc(me.store)+' yet.</div>';return}
@@ -428,7 +434,7 @@ function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttr
       ${closed?'':'<button class="btn" id="editBtn" style="width:100%;min-height:48px">Edit</button>'}`;return}
   if(tab==='pick'){const n=need0.length;
     $('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span>${n} need prep</span></div><div class="pick">${LIST().map(([sec,items],si)=>`<section class="sec"><h3><span>${esc(sec)}</span></h3>${items.map((it,ii)=>{const r=rowOf(it),nd=r&&r.needed_at;
-      return `<div class="it${nd?' need':''}" data-pick="${esc(it)}" data-sec="${esc(sec)}" data-sort="${si*100+ii}"><div><span class="nm">${esc(it+(nd?qtxt(r):''))}</span>${nd?`<small>Needs prep · set by ${esc(STAFF[r.needed_by]||'—')}</small>`:''}</div><span class="bx"></span></div>`}).join('')}</section>`).join('')}</div><button class="btn" id="setBtn" style="width:100%;min-height:48px">Set</button>`;return}
+      return `<div class="it${nd?' need':''}" data-pick="${esc(it)}" data-sec="${esc(sec)}" data-sort="${si*100+ii}"><div><span class="nm">${esc(it+(nd?qtxt(r):''))}</span>${nd?`<small>${DAILY.includes(it)?'Every day':'Needs prep · set by '+esc(STAFF[r.needed_by]||'—')}</small>`:''}</div><span class="bx"></span></div>`}).join('')}</section>`).join('')}</div><button class="btn" id="setBtn" style="width:100%;min-height:48px">Set</button>`;return}
   // prep
   const need=need0;const dn=need.filter(r=>r.done_at).length;
   if(!need.length){$('#out').innerHTML=dayBar()+`<div class="dayhd"><b>${esc(dlbl(t))}</b><span></span></div><div class="empty">Nothing is set to prep ${dsel==='tomorrow'?'tomorrow':'today'} yet. Tap <b>Set list</b> to pick what needs prep.</div>`;return}
@@ -439,15 +445,16 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
 /* Back button (top right, inside the Darien app): step back one tab, or leave to the Darien home */
 function backStep(){const p=NAV.pop();if(p){tab=p;if(tab==='log')loadLog();else render()}else parent.postMessage({zpExit:1},'*')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;store('preplists-tab',tab);if(tab==='log')loadLog();else render()});
-function qtySheet(it,sec,sort,r){const on=r&&r.needed_at,u=QTYU[it];
-  document.body.insertAdjacentHTML('beforeend',`<div id="qs"><div><h2>${esc(it)}</h2><label>How many${u?' '+esc(u):''}?<input id="qsN" type="number" inputmode="decimal" min="0" step="any" value="${on&&r.qty?esc(r.qty):''}"></label><div class="err" id="qsE"></div>
+function qtySheet(it,sec,sort,r){const on=r&&r.needed_at,u=QTYU[it],jq=!!JUS[it];const[q0,j0]=on&&r.qty?String(r.qty).split('|'):['',''];let jus=j0||'';
+  document.body.insertAdjacentHTML('beforeend',`<div id="qs"><div><h2>${esc(it)}</h2><label>How many${u?' '+esc(u):''}?<input id="qsN" type="number" inputmode="decimal" min="0" step="any" value="${esc(q0||'')}"></label>${jq?`<div class="qsl">Au jus?</div><div class="qsb qsj"><button type="button" class="btn ghost" data-jus="Y" aria-pressed="${jus==='Y'}">Yes</button><button type="button" class="btn ghost" data-jus="N" aria-pressed="${jus==='N'}">No</button></div>`:''}<div class="err" id="qsE"></div>
     <div class="qsb"><button type="button" class="btn ghost" id="qsX">${on?'Remove':'Cancel'}</button><button type="button" class="btn" id="qsOk">Save</button></div></div></div>`);
   const close=()=>{const q=$('#qs');if(q)q.remove()};setTimeout(()=>{const n=$('#qsN');if(n)n.focus()},50);
   $('#qs').addEventListener('click',async e=>{if(e.target.id==='qs'){close();return}
+    const jb=e.target.closest('[data-jus]');if(jb){jus=jb.dataset.jus;$('#qsE').textContent='';document.querySelectorAll('#qs [data-jus]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.jus===jus));return}
     const now=new Date().toISOString();
     if(e.target.id==='qsX'){close();if(!on)return;Object.assign(r,{needed_at:null,qty:null});render();const{error}=await db.from('prep_list_log').update({needed_at:null,needed_by:null,qty:null,updated_at:now}).eq('id',r.id);if(error){hint('Not saved. Try again.',2500);load()}return}
-    if(e.target.id==='qsOk'){const n=String($('#qsN').value||'').trim();if(!n||!(+n>0)){$('#qsE').textContent='Type how many.';return}close();
-      const row={store:me.store,prep_date:dayK(),section:sec,item:it,sort,qty:n,needed_at:on?r.needed_at:now,needed_by:on?r.needed_by:me.id,updated_at:now};
+    if(e.target.id==='qsOk'){const n=String($('#qsN').value||'').trim();if(!n||!(+n>0)){$('#qsE').textContent='Type how many.';return}if(jq&&!jus){$('#qsE').textContent='Pick yes or no for au jus.';return}close();
+      const row={store:me.store,prep_date:dayK(),section:sec,item:it,sort,qty:jq?n+'|'+jus:n,needed_at:on?r.needed_at:now,needed_by:on?r.needed_by:me.id,updated_at:now};
       if(r)Object.assign(r,row);else ROWS.push(row);render();
       const{error}=await db.from('prep_list_log').upsert(row,{onConflict:'store,prep_date,item'});if(error)hint('Not saved. Try again.',2500);load()}})}
 $('#out').addEventListener('click',async e=>{
@@ -463,6 +470,7 @@ $('#out').addEventListener('click',async e=>{
   const p=e.target.closest('[data-pick]');
   if(p){const it=p.dataset.pick,r=rowOf(it),now=new Date().toISOString();
     if(r&&r.done_at){hint('Already prepped',2000);return}
+    if(DAILY.includes(it)){hint('Done every day',1800);return}
     if(it in QTYU){qtySheet(it,p.dataset.sec,+p.dataset.sort,r);return}
     if(r&&r.needed_at){r.needed_at=null;render();const{error}=await db.from('prep_list_log').update({needed_at:null,needed_by:null,updated_at:now}).eq('id',r.id);if(error){hint('Not saved. Try again.',2500);load()}return}
     const row={store:me.store,prep_date:dayK(),section:p.dataset.sec,item:it,sort:+p.dataset.sort,needed_at:now,needed_by:me.id,updated_at:now};
