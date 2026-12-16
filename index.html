@@ -376,7 +376,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.9 · Dec 15</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.10 · Dec 16</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -530,6 +530,7 @@ function printLog(){const{ks,m,secs}=logGrid();
   printOut(`Zazzos ${me.store} prep log ${shortD(ks[0])}`)}
 /* iPhone printing: build a PDF and hand it to the phone's Share/Print sheet */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+setTimeout(()=>{if(IOS)loadH2P().catch(()=>{})},2500);
 function loadH2P(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function printCss(){let out='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText)){for(const x of r.cssRules){if(x.type===1&&!/^\s*body/.test(x.selectorText))out+=x.cssText+'\n'}}}}return out}
 function pdfBox(html){let o=document.getElementById('pdfo');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="pdfo"><div></div></div>');o=document.getElementById('pdfo')}o.firstElementChild.innerHTML=html;return o}
@@ -542,11 +543,15 @@ async function printOut(name){
   try{await loadH2P();
     const blob=await html2pdf().set({margin:[0.5,0.55,0.5,0.55],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:wrap.scrollWidth,windowHeight:wrap.scrollHeight},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.pb','table.pcal','.ps3 tbody','.tkp>div']}}).from(wrap.querySelector('.pdfIn')).outputPdf('blob');
     wrap.remove();window.scrollTo(0,sy);const fn=(name||'Zazzos print').replace(/[^A-Za-z0-9 ._-]/g,'')+'.pdf';const file=new File([blob],fn,{type:'application/pdf'});const url=URL.createObjectURL(blob);
+    const can=navigator.canShare&&navigator.canShare({files:[file]});
+    const done=()=>{const x=document.getElementById('pdfo');if(x)x.remove();URL.revokeObjectURL(url)};
+    // Straight to Apple's print sheet; when it's closed, this closes too. Only if the phone blocks it, one more tap.
+    if(can){try{await navigator.share({files:[file],title:fn});done();return}catch(e){if(e&&e.name==='AbortError'){done();return}}}
     const o=pdfBox(`<h2>Ready to print</h2><p>${fn}</p><div class="pdfb"><button type="button" class="btn ghost" id="pdfX">Close</button><button type="button" class="btn" id="pdfGo">Print</button></div>`);
-    o.querySelector('#pdfX').onclick=()=>{o.remove();URL.revokeObjectURL(url)};
+    o.querySelector('#pdfX').onclick=done;
     o.querySelector('#pdfGo').onclick=async()=>{
-      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn})}catch(e){}}
-      else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=fn;document.body.appendChild(a);a.click();a.remove()}};
+      if(can){try{await navigator.share({files:[file],title:fn})}catch(e){}done()}
+      else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=fn;document.body.appendChild(a);a.click();a.remove();done()}};
   }catch(e){wrap.remove();window.scrollTo(0,sy);const o=pdfBox('<h2>Could not make the PDF</h2><p>Check the connection and try again.</p><div class="pdfb"><button type="button" class="btn" id="pdfX2" style="grid-column:1/-1">Close</button></div>');o.querySelector('#pdfX2').onclick=()=>o.remove()}}
 /* Embedded in the Darien app: ?app=darien&user=NAME -> Darien only, signed in as that person, no sign-in or sign-out */
 const QS=new URLSearchParams(location.search),EMBED=QS.get('app')==='darien',EMB_USER=clean(QS.get('user'));
