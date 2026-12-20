@@ -350,6 +350,11 @@ html,body{touch-action:manipulation}
   .pg td{border-bottom:1px solid #E2E0DC;padding:.5px 2px;text-align:center;vertical-align:middle}.pg td small{display:block;font-size:6.5pt;color:#555153;line-height:1.1}.pg .pok{color:#1E8449;font-weight:800}.pg .pno{color:#E31010;font-weight:800}
   .pg tr.pgs td{text-align:left;font:400 9.5pt 'Bebas Neue',sans-serif;padding-top:2px;border-bottom:1.5px solid #161616}
   @page{size:letter;margin:.5in}}
+
+/* The page scrolls inside the body, not the phone's window, so the top header and bottom bar stay put on iPhone (also inside the Darien app) */
+html{height:100%;overflow:hidden}
+body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+@media print{html,body{height:auto!important;overflow:visible!important}}
 </style></head><body>
 <header class="top">
   <div class="hd"><img class="logo" src="zazzos-logo.png" alt="Zazzo's Pizza &amp; Catering"><div><h1 id="ttl">Prep Lists</h1><div class="sub" id="sub">Sign in</div></div></div>
@@ -376,7 +381,7 @@ html,body{touch-action:manipulation}
   <div id="out"></div>
 </div></section>
 
-<nav class="dock"><span></span><span class="ver">v1.10 · Dec 16</span><button id="dRef" aria-label="Refresh">↻</button></nav>
+<nav class="dock"><span></span><span class="ver">v1.11 · Dec 19</span><button id="dRef" aria-label="Refresh">↻</button></nav>
 <div class="hint" id="hint" hidden></div>
 <div id="printArea"></div>
 
@@ -477,11 +482,11 @@ $('#out').addEventListener('click',async e=>{
   const ds=e.target.closest('[data-dsel]');if(ds){if(dsel!==ds.dataset.dsel){dsel=ds.dataset.dsel;editing=false;ROWS=[];load()}return}
   if(e.target.closest('#completeBtn')||e.target.closest('#reopenBtn')){const now=new Date().toISOString(),on=!!e.target.closest('#completeBtn');
     const row={store:me.store,prep_date:dayK(),section:DONEK,item:DONEK,sort:9998,needed_at:on?now:null,needed_by:on?me.id:null,done_at:on?now:null,done_by:on?me.id:null,updated_at:now};
-    const r0=rowOf(DONEK);if(r0)Object.assign(r0,row);else ROWS.push(row);render();scrollTo(0,0);
+    const r0=rowOf(DONEK);if(r0)Object.assign(r0,row);else ROWS.push(row);render();document.body.scrollTop=0;
     const{error}=await db.from('prep_list_log').upsert(row,{onConflict:'store,prep_date,item'});if(error)hint('Not saved. Try again.',2500);load();return}
-  if(e.target.closest('#editBtn')){editing=true;render();scrollTo(0,0);return}
+  if(e.target.closest('#editBtn')){editing=true;render();document.body.scrollTop=0;return}
   if(e.target.closest('#setBtn')){const now=new Date().toISOString();const row={store:me.store,prep_date:dayK(),section:SETK,item:SETK,sort:9999,needed_at:now,needed_by:me.id,updated_at:now};
-    const r0=rowOf(SETK);if(r0)Object.assign(r0,row);else ROWS.push(row);editing=false;render();scrollTo(0,0);
+    const r0=rowOf(SETK);if(r0)Object.assign(r0,row);else ROWS.push(row);editing=false;render();document.body.scrollTop=0;
     const{error}=await db.from('prep_list_log').upsert(row,{onConflict:'store,prep_date,item'});if(error)hint('Not saved. Try again.',2500);load();return}
   const p=e.target.closest('[data-pick]');
   if(p){const it=p.dataset.pick,r=rowOf(it),now=new Date().toISOString();
@@ -539,10 +544,10 @@ async function printOut(name){
   pdfBox('<h2>Making PDF…</h2><p>One second.</p>');
   const wrap=document.createElement('div');wrap.id='pdfWrap';
   wrap.innerHTML='<style>'+printCss()+'</style><div class="pdfIn">'+document.getElementById('printArea').innerHTML+'</div>';
-  document.body.appendChild(wrap);const sy=window.scrollY;window.scrollTo(0,0);
+  document.body.appendChild(wrap);const sy=document.body.scrollTop;document.body.scrollTop=0;
   try{await loadH2P();
     const blob=await html2pdf().set({margin:[0.5,0.55,0.5,0.55],image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:wrap.scrollWidth,windowHeight:wrap.scrollHeight},jsPDF:{unit:'in',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.pb','table.pcal','.ps3 tbody','.tkp>div']}}).from(wrap.querySelector('.pdfIn')).outputPdf('blob');
-    wrap.remove();window.scrollTo(0,sy);const fn=(name||'Zazzos print').replace(/[^A-Za-z0-9 ._-]/g,'')+'.pdf';const file=new File([blob],fn,{type:'application/pdf'});const url=URL.createObjectURL(blob);
+    wrap.remove();document.body.scrollTop=sy;const fn=(name||'Zazzos print').replace(/[^A-Za-z0-9 ._-]/g,'')+'.pdf';const file=new File([blob],fn,{type:'application/pdf'});const url=URL.createObjectURL(blob);
     const can=navigator.canShare&&navigator.canShare({files:[file]});
     const done=()=>{const x=document.getElementById('pdfo');if(x)x.remove();URL.revokeObjectURL(url)};
     // Straight to Apple's print sheet; when it's closed, this closes too. Only if the phone blocks it, one more tap.
@@ -552,7 +557,7 @@ async function printOut(name){
     o.querySelector('#pdfGo').onclick=async()=>{
       if(can){try{await navigator.share({files:[file],title:fn})}catch(e){}done()}
       else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=fn;document.body.appendChild(a);a.click();a.remove();done()}};
-  }catch(e){wrap.remove();window.scrollTo(0,sy);const o=pdfBox('<h2>Could not make the PDF</h2><p>Check the connection and try again.</p><div class="pdfb"><button type="button" class="btn" id="pdfX2" style="grid-column:1/-1">Close</button></div>');o.querySelector('#pdfX2').onclick=()=>o.remove()}}
+  }catch(e){wrap.remove();document.body.scrollTop=sy;const o=pdfBox('<h2>Could not make the PDF</h2><p>Check the connection and try again.</p><div class="pdfb"><button type="button" class="btn" id="pdfX2" style="grid-column:1/-1">Close</button></div>');o.querySelector('#pdfX2').onclick=()=>o.remove()}}
 /* Embedded in the Darien app: ?app=darien&user=NAME -> Darien only, signed in as that person, no sign-in or sign-out */
 const QS=new URLSearchParams(location.search),EMBED=QS.get('app')==='darien',EMB_USER=clean(QS.get('user'));
 async function bootEmbed(){
